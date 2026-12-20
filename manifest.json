@@ -1,0 +1,23 @@
+{
+  "name": "ستار بلاست - حسابات العملاء",
+  "short_name": "ستار بلاست",
+  "start_url": "/Star-plast-/",
+  "scope": "/Star-plast-/",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#0f4c81",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
