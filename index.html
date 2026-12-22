@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حسابات عملاء - ستار بلاست لصناعات التعبئه والتغليف</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093255;
+      --accent: #1d8a55;
+      --danger: #c0392b;
+      --warning: #d97706;
+      --bg: #eef3f8;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background-color: #eef3f8; color: #1e293b; line-height: 1.4; overflow-x: hidden; }
+    header {
+      background: linear-gradient(135deg, #0f4c81, #093255);
+      color: #ffffff; padding: 12px 14px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+    .brand h1 { margin: 0; font-size: 1.2rem; color: #ffffff; }
+    .brand p { margin: 3px 0 0; font-size: 0.8rem; color: #e2e8f0; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .cloud-status { font-size: 0.76rem; background: rgba(255, 255, 255, 0.18); color: #fff; padding: 5px 9px; border-radius: 7px; white-space: nowrap; }
+    .container { max-width: 1320px; margin: 12px auto; padding: 0 8px 36px; }
+    .summary-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .stat-card { background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid #0f4c81; border-radius: 10px; padding: 10px 12px; }
+    .stat-card .label { font-size: 0.76rem; color: #64748b; }
+    .stat-card .value { font-size: 1.15rem; font-weight: 700; margin-top: 2px; color: #0f4c81; }
+    .stat-card .value.danger { color: #c0392b; }
+    .stat-card .value.accent { color: #1d8a55; }
+    .layout { display: grid; grid-template-columns: 280px 1fr; gap: 12px; align-items: start; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); }
+    .card h2 { margin: 0 0 8px; font-size: 1rem; color: #093255; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px; }
+    .btn { border: none; border-radius: 7px; padding: 6px 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-primary { background: #0f4c81; color: #ffffff; }
+    .
