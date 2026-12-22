@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حسابات عملاء - ستار بلاست لصناعات التعبئه والتغليف</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093255;
+      --accent: #1d8a55;
+      --danger: #c0392b;
+      --warning: #d97706;
+      --bg: #eef3f8;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background-color: #eef3f8; color: #1e293b; line-height: 1.45; overflow-x: hidden; }
+    header {
+      background: linear-gradient(135deg, #0f4c81, #093255);
+      color: #ffffff; padding: 14px 16px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; color: #ffffff; }
+    .brand p { margin: 3px 0 0; font-size: 0.82rem; color: #e2e8f0; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .cloud-status { font-size: 0.78rem; background: rgba(255, 255, 255, 0.18); color: #fff; padding: 5px 9px; border-radius: 7px; white-space: nowrap; }
+    .container { max-width: 1320px; margin: 14px auto; padding: 0 10px 36px; }
+    .summary-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid #0f4c81; border-radius: 10px; padding: 12px; }
+    .stat-card .label { font-size: 0.78rem; color: #64748b; }
+    .stat-card .value { font-size: 1.18rem; font-weight: 700; margin-top: 3px; color: #0f4c81; }
+    .stat-card .value.danger { color: #c0392b; }
+    .stat-card .value.accent { color: #1d8a55; }
+    .layout { display: grid; grid-template-columns: 290px 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); }
+    .card h2 { margin: 0 0 10px; font-size: 1.02rem; color: #093255; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+    .btn { border: none; border-radius: 7px; padding: 7px 11px; font-size: 0.84rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-primary { background: #0f4c81; color: #ffffff; }
+    .btn-accent { background: #1d8a55; color: #ffffff; }
+    .btn-danger { background: #c0392b; color: #ffffff; }
+    .btn-light { background: #f8fafc; color: #093255; border: 1px solid #cbd5e1; }
+    .btn-warning { background: #d97706; color: #ffffff; }
+    .btn-sm { padding: 5px 8px; font-size: 0.78rem; }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%; padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px;
+      font-size: 0.85rem; background: #ffffff; color: #1e293b; min-width: 0;
+    }
+    .form-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .form-row > * { flex: 1; min-width: 120px; }
+    .payment-form { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; align-items: flex-end; }
+    .payment-form #paymentAmount { flex: 2; min-width: 160px; }
+    .payment-form #paymentDate { flex: 2; min-width: 150px; }
+    .payment-form #paymentMethod { flex: 1; min-width: 90px; max-width: 120px; }
+    .payment-form button { flex: 1; min-width: 100px; justify-content: center; }
+    .customer-list { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .customer-item { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: #ffffff; }
+    .customer-item.active { background: #dbeafe; border-color: #0f4c81; font-weight: 700; }
+    .customer-balance { font-size: 0.86rem; font-weight: 700; color: #c0392b; white-space: nowrap; }
+    .customer-balance.zero { color: #1d8a55; }
+    .invoice-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 6px; font-size: 0.82rem; }
+    .invoice-table th, .invoice-table td, .invoice-table tfoot th, .invoice-table tfoot td {
+      border: 1px solid #cbd5e1; padding: 4px 3px; text-align: center; vertical-align: middle; overflow: hidden;
+    }
+    .invoice-table th { background: #e2e8f0; color: #093255; font-weight: 700; font-size: 0.76rem; }
+    .invoice-table tfoot { background: #dbeafe; font-weight: 700; color: #093255; font-size: 0.86rem; }
+    .invoice-table .col-idx { width: 28px; }
+    .invoice-table .col-name { width: auto; text-align: right; }
+    .invoice-table .col-price { width: 62px; }
+    .invoice-table .col-qty { width: 46px; }
+    .invoice-table .col-total { width: 92px; white-space: nowrap; background: #f8fafc; }
+    .invoice-table .col-del { width: 36px; }
+    .invoice-table input { padding: 5px 3px; font-size: 0.8rem; }
+    .invoice-table .col-qty input { text-align: center; font-weight: 700; -moz-appearance: textfield; }
+    .invoice-table input::-webkit-outer-spin-button,
+    .invoice-table input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    @media (min-width: 760px) {
+      .invoice-table { font-size: 0.9rem; }
+      .invoice-table th, .invoice-table td { padding: 6px; }
+      .invoice-table .col-idx { width: 42px; }
+      .invoice-table .col-name { width: auto; }
+      .invoice-table .col-price { width: 105px; }
+      .invoice-table .col-qty { width: 64px; }
+      .invoice-table .col-total { width: 155px; }
+      .invoice-table .col-del { width: 48px; }
+      .invoice-table input { padding: 7px 6px; font-size: 0.9rem; }
+    }
+    .ledger-wrap { overflow-x: auto; }
+    .ledger-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.82rem; }
+    .ledger-table th, .ledger-table td { border: 1px solid #cbd5e1; padding: 6px; text-align: center; }
+    .ledger-table th { background: #e2e8f0; color: #093255; }
+    .invoice-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .empty-state { text-align: center; padding: 24px 12px; color: #64748b; }
+    .print-header { display: none; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 999; align-items: center; justify-content: center; padding: 12px; }
+    .modal-box { background: #ffffff; border-radius: 10px; max-width: 680px; width: 100%; padding: 16px; }
+    @media print { header, .sidebar, .no-print { display: none !important; } body { background: #fff; } .layout { display: block; } .card { border: none; padding: 0; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>ستار بلاست لصناعات التعبئه والتغليف</h1>
+    <p>إدارة: م/محمود خفاجه | ت: 01013613583 - 01013004966 | ايتاى البارود _البحيرة</p>
+  </div>
+  <div class="header-actions no-print">
+    <span class="cloud-status" id="cloudStatus">السحابة: جاهز</span>
+    <button class="btn btn-accent" onclick="saveCloudData(true)">☁ حفظ سحابي</button>
+    <button class="btn btn-light" onclick="loadCloudData(true)">🔄 استرجاع سحابي</button>
+    <button class="btn btn-light" onclick="exportBackup()">⬇ تصدير</button>
+    <button class="btn btn-light" onclick="document.getElementById('importFile').click()">⬆ استيراد</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+    <button class="btn btn-warning" onclick="window.print()">🖨 طباعة</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="summary-bar no-print">
+    <div class="stat-card"><div class="label">عدد العملاء</div><div class="value" id="statCustomerCount">0</div></div>
+    <div class="stat-card"><div class="label">إجمالي السوق (لك)</div><div class="value danger" id="statTotalMarketDebt">0.00</div></div>
+    <div class="stat-card"><div class="label">رصيد العميل المحدد</div><div class="value accent" id="statSelectedBalance">0.00</div></div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="card">
+        <h2>إضافة عميل جديد</h2>
+        <div class="form-row"><input type="text" id="newCustomerName" placeholder="اسم العميل أو المحل" /></div>
+        <div class="form-row"><input type="text" id="newCustomerPhone" placeholder="رقم التليفون (اختياري)" /></div>
+        <div class="form-row"><input type="number" id="newCustomerOpening" step="0.01" placeholder="رصيد افتتاحي (اختياري)" /></div>
+        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="addCustomer()">+ إضافة عميل</button>
+      </div>
+      <div class="card">
+        <h2>العملاء</h2>
+        <input type="text" id="searchCustomer" placeholder="ابحث باسم العميل..." oninput="renderCustomerList()" />
+        <div class="customer-list" id="customerList"></div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="print-header">
+        <h1>ستار بلاست لصناعات التعبئه والتغليف</h1>
+        <p id="printCustomerInfo" style="font-weight:bold; margin-top:8px;"></p>
+      </div>
+      <div id="noCustomerSelected" class="card empty-state"><h3>اختر عميلاً من القائمة أو أضف عميلاً جديداً</h3></div>
+      <div id="customerWorkspace" style="display:none;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <h2 style="margin:0; border:none; padding:0;" id="selectedCustomerTitle"></h2>
+              <div style="color:#64748b; font-size:0.84rem;" id="selectedCustomerPhone"></div>
+              <div style="color:#093255; font-size:0.84rem; font-weight:600;" id="selectedCustomerOpeningInfo"></div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" class="no-print">
+              <button class="btn btn-light btn-sm" onclick="editOpeningBalance()">✎ رصيد افتتاحي</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteSelectedCustomer()">حذف العميل</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <div class="invoice-toolbar">
+            <h2 style="margin:0; border:none; padding:0;">فاتورة الأصناف</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:5px;">
+              <button class="btn btn-primary btn-sm" onclick="addInvoiceRow()">+ صف</button>
+              <button class="btn btn-light btn-sm" onclick="copyAllRows()">📋 نسخ</button>
+              <button class="btn btn-light btn-sm" onclick="pasteFromClipboard()">📥
