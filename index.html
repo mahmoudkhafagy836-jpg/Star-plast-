@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حسابات عملاء - ستار بلاست لصناعات التعبئه والتغليف</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093255;
+      --accent: #1d8a55;
+      --danger: #c0392b;
+      --warning: #d97706;
+      --bg: #eef3f8;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background-color: #eef3f8; color: #1e293b; line-height: 1.45; overflow-x: hidden; }
+    header {
+      background: linear-gradient(135deg, #0f4c81, #093255);
+      color: #ffffff; padding: 14px 16px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; color: #ffffff; }
+    .brand p { margin: 3px 0 0; font-size: 0.82rem; color: #e2e8f0; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .cloud-status { font-size: 0.78rem; background: rgba(255, 255, 255, 0.18); color: #fff; padding: 5px 9px; border-radius: 7px; white-space: nowrap; }
+    .container { max-width: 1320px; margin: 14px auto; padding: 0 10px 36px; }
+    .summary-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid #0f4c81; border-radius: 10px; padding: 12px; }
+    .stat-card .label { font-size: 0.78rem; color: #64748b; }
+    .stat-card .value { font-size: 1.18rem; font-weight: 700; margin-top: 3px; color: #0f4c81; }
+    .stat-card .value.danger { color: #c0392b; }
+    .stat-card .value.accent { color: #1d8a55; }
+    .layout { display: grid; grid-template-columns: 290px 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); }
+    .card h2 { margin: 0 0 10px; font-size: 1.02rem; color: #093255; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+    .btn { border: none; border-radius: 7px; padding: 7px 11px; font-size: 0.84rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-primary { background: #0f4c81; color: #ffffff; }
+    .btn-accent { background: #1d8a55; color: #ffffff; }
+    .btn-danger { background: #c0392b; color: #ffffff; }
+    .btn-light { background: #f8fafc; color: #093255; border: 1px solid #cbd5e1; }
+    .btn-warning { background: #d97706; color: #ffffff; }
+    .btn-sm { padding: 4px 7px; font-size: 0.76rem; }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%; padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px;
+      font-size: 0.85rem; background: #ffffff; color: #1e293b; min-width: 0;
+    }
+    .form-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .form-row > * { flex: 1; min-width: 120px; }
+    .payment-form { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; align-items: flex-end; }
+    .payment-form #paymentAmount { flex: 2; min-width: 160px; }
+    .payment-form #paymentDate { flex: 2; min-width: 150px; }
+    .payment-form #paymentMethod { flex: 1; min-width: 90px; max-width: 120px; }
+    .payment-form button { flex: 1; min-width: 100px; justify-content: center; }
+    .customer-list { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .customer-item { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: #ffffff; }
+    .customer-item.active { background: #dbeafe; border-color: #0f4c81; font-weight: 700; }
+    .customer-balance { font-size: 0.86rem; font-weight: 700; color: #c0392b; white-space: nowrap; }
+    .customer-balance.zero { color: #1d8a55; }
+    .invoice-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 6px; font-size: 0.82rem; }
+    .invoice-table th, .invoice-table td, .invoice-table tfoot th, .invoice-table tfoot td {
+      border: 1px solid #cbd5e1; padding: 4px 3px; text-align: center; vertical-align: middle; overflow: hidden;
+    }
+    .invoice-table th { background: #e2e8f0; color: #093255; font-weight: 700; font-size: 0.76rem; }
+    .invoice-table tfoot { background: #dbeafe; font-weight: 700; color: #093255; font-size: 0.86rem; }
+    .invoice-table .col-idx { width: 28px; }
+    .invoice-table .col-name { width: auto; text-align: right; }
+    .invoice-table .col-price { width: 62px; }
+    .invoice-table .col-qty { width: 44px; }
+    .invoice-table .col-total { width: 110px; white-space: nowrap; background: #f8fafc; }
+    .invoice-table .col-del { width: 36px; }
+    .invoice-table input { padding: 5px 3px; font-size: 0.8rem; }
+    .invoice-table .col-qty input { text-align: center; font-weight: 700; -moz-appearance: textfield; }
+    .invoice-table input::-webkit-outer-spin-button,
+    .invoice-table input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    @media (min-width: 760px) {
+      .invoice-table { font-size: 0.9rem; }
+      .invoice-table th, .invoice-table td { padding: 6px; }
+      .invoice-table .col-idx { width: 42px; }
+      .invoice-table .col-name { width: auto; }
+      .invoice-table .col-price { width: 105px; }
+      .invoice-table .col-qty { width: 52px; }
+      .invoice-table .col-total { width: 175px; }
+      .invoice-table .col-del { width: 48px; }
+      .invoice-table input { padding: 7px 6px; font-size: 0.9rem; }
+    }
+    .ledger-wrap { overflow-x: auto; }
+    .ledger-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.82rem; }
+    .ledger-table th, .ledger-table td { border: 1px solid #cbd5e1; padding: 6px; text-align: center; vertical-align: middle; }
+    .ledger-table th { background: #e2e8f0; color: #093255; }
+    .ledger-actions { display: inline-flex; gap: 4px; justify-content: center; flex-wrap: nowrap; }
+    .invoice-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .empty-state { text-align: center; padding: 24px 12px; color: #64748b; }
+    .print-header { display: none; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 999; align-items: center; justify-content: center; padding: 12px; }
+    .modal-box { background: #ffffff; border-radius: 10px; max-width: 680px; width: 100%; padding: 16px; }
+    @media print { header, .sidebar, .no-print { display: none !important; } body { background: #fff; } .layout { display: block; } .card { border: none; padding: 0; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>ستار بلاست لصناعات التعبئه والتغليف</h1>
+    <p>إدارة: م/محمود خفاجه | ت: 01013613583 - 01013004966 | ايتاى البارود _البحيرة</p>
+  </div>
+  <div class="header-actions no-print">
+    <span class="cloud-status" id="cloudStatus">السحابة: جاهز</span>
+    <button class="btn btn-accent" onclick="saveCloudData(true)">☁ حفظ سحابي</button>
+    <button class="btn btn-light" onclick="loadCloudData(true)">🔄 استرجاع سحابي</button>
+    <button class="btn btn-light" onclick="exportBackup()">⬇ تصدير</button>
+    <button class="btn btn-light" onclick="document.getElementById('importFile').click()">⬆ استيراد</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+    <button class="btn btn-warning" onclick="window.print()">🖨 طباعة</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="summary-bar no-print">
+    <div class="stat-card"><div class="label">عدد العملاء</div><div class="value" id="statCustomerCount">0</div></div>
+    <div class="stat-card"><div class="label">إجمالي السوق (لك)</div><div class="value danger" id="statTotalMarketDebt">0.00</div></div>
+    <div class="stat-card"><div class="label">رصيد العميل المحدد</div><div class="value accent" id="statSelectedBalance">0.00</div></div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="card">
+        <h2>إضافة عميل جديد</h2>
+        <div class="form-row"><input type="text" id="newCustomerName" placeholder="اسم العميل أو المحل" /></div>
+        <div class="form-row"><input type="text" id="newCustomerPhone" placeholder="رقم التليفون (اختياري)" /></div>
+        <div class="form-row"><input type="number" id="newCustomerOpening" step="0.01" placeholder="رصيد افتتاحي (اختياري)" /></div>
+        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="addCustomer()">+ إضافة عميل</button>
+      </div>
+      <div class="card">
+        <h2>العملاء</h2>
+        <input type="text" id="searchCustomer" placeholder="ابحث باسم العميل..." oninput="renderCustomerList()" />
+        <div class="customer-list" id="customerList"></div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="print-header">
+        <h1>ستار بلاست لصناعات التعبئه والتغليف</h1>
+        <p id="printCustomerInfo" style="font-weight:bold; margin-top:8px;"></p>
+      </div>
+      <div id="noCustomerSelected" class="card empty-state"><h3>اختر عميلاً من القائمة أو أضف عميلاً جديداً</h3></div>
+      <div id="customerWorkspace" style="display:none;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <h2 style="margin:0; border:none; padding:0;" id="selectedCustomerTitle"></h2>
+              <div style="color:#64748b; font-size:0.84rem;" id="selectedCustomerPhone"></div>
+              <div style="color:#093255; font-size:0.84rem; font-weight:600;" id="selectedCustomerOpeningInfo"></div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" class="no-print">
+              <button class="btn btn-light btn-sm" onclick="editOpeningBalance()">✎ رصيد افتتاحي</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteSelectedCustomer()">حذف العميل</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <div class="invoice-toolbar">
+            <h2 style="margin:0; border:none; padding:0;">فاتورة الأصناف</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:5px;">
+              <button class="btn btn-primary btn-sm" onclick="addInvoiceRow()">+ صف</button>
+              <button class="btn btn-light btn-sm" onclick="copyAllRows()">📋 نسخ</button>
+              <button class="btn btn-light btn-sm" onclick="pasteFromClipboard()">📥 لصق</button>
+              <button class="btn btn-light btn-sm" onclick="openPasteModal()">✍️ نص</button>
+              <button class="btn btn-accent btn-sm" onclick="shareInvoiceWhatsApp()">💬 مشاركة واتساب</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div><input type="date" id="invoiceDate" /></div>
+            <div><input type="text" id="invoiceNote" placeholder="ملاحظة / رقم الفاتورة" /></div>
+            <div><input type="text" id="invoiceNumInput" placeholder="رقم الفاتورة للحفظ" /></div>
+            <div><input type="text" id="invoiceSearchNum" placeholder="رقم الفاتورة للبحث" onkeydown="if(event.key==='Enter') retrieveInvoice()" /></div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:6px; margin-bottom:8px;">
+            <button class="btn btn-light btn-sm" onclick="retrieveInvoice()">🔍 استرجاع فاتورة</button>
+          </div>
+          <table class="invoice-table">
+            <thead>
+              <tr>
+                <th class="col-idx">#</th>
+                <th class="col-name">الصنف</th>
+                <th class="col-price">السعر</th>
+                <th class="col-qty">العدد</th>
+                <th class="col-total">الإجمالي</th>
+                <th class="col-del">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="invoiceItemsBody"></tbody>
+            <tfoot>
+              <tr>
+                <td id="invoiceSerialCount">0</td>
+                <td style="text-align:right;">الإجـمـالـي العـام للفـاتـورة</td>
+                <td>-</td>
+                <td id="invoiceTotalQty">0</td>
+                <td id="invoiceGrandTotal">0.00</td>
+                <td>-</td>
+              </tr>
+            </tfoot>
+          </table>
+          <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:10px;">
+            <button class="btn btn-light btn-sm" onclick="clearInvoiceQuantities()">تصفير العدد</button>
+            <button class="btn btn-primary btn-sm" onclick="saveInvoiceWithArchive()">💾 حفظ وإضافة للحساب</button>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <h2>تسجيل دفعة (تنزيل -)</h2>
+          <div class="payment-form">
+            <input type="number" id="paymentAmount" min="0" step="0.01" placeholder="المبلغ المدفوع" />
+            <input type="date" id="paymentDate" />
+            <select id="paymentMethod"><option value="نقدي">نقدي</option><option value="تحويل">تحويل</option></select>
+            <button class="btn btn-accent" onclick="addPayment()">- تنزيل</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h2>كشف حساب العميل</h2>
+            <button class="btn btn-accent btn-sm no-print" onclick="shareLedgerWhatsApp()">💬 مشاركة الكشف واتساب</button>
+          </div>
+          <div class="ledger-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>إضافة (+)</th>
+                  <th>تنزيل (-)</th>
+                  <th>الرصيد التراكمي</th>
+                  <th class="no-print">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="pasteModal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px;">لصق بيانات الأصناف</h3>
+    <textarea id="pasteTextarea" rows="9"></textarea>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+      <button class="btn btn-light" onclick="closePasteModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="applyPastedText()">تطبيق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "star_plast_accounting_v8";
+  const FIREBASE_DB_URL = "https://star-plast-default-rtdb.firebaseio.com/star_plast";
+  const DEFAULT_ITEMS = Array.from({ length: 15 }, (_, i) => ({ name: `صنف ${i + 1}`, price: 0, qty: 0 }));
+
+  let appData = loadData();
+  let selectedCustomerId = appData.customers.length ? appData.customers[0].id : null;
+  let autoSyncTimer = null;
+  let lastSavedAt = 0;
+
+  function setCloudStatus(text) { const el = document.getElementById("cloudStatus"); if (el) el.textContent = text; }
+
+  function normalizeItems(items) {
+    if (!Array.isArray(items) || !items.length) return DEFAULT_ITEMS.map(x => ({ ...x }));
+    return items.map((it, i) => ({
+      name: (it && it.name) ? String(it.name) : `صنف ${i + 1}`,
+      price: Number(it && it.price) || 0,
+      qty: Number(it && it.qty) || 0
+    }));
+  }
+
+  function loadData() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (parsed && Array.isArray(parsed.customers)) return { customers: parsed.customers, items: normalizeItems(parsed.items) };
+    } catch (_) {}
+    return { customers: [], items: normalizeItems(DEFAULT_ITEMS) };
+  }
+
+  function saveData(syncCloud = true) {
+    lastSavedAt = Date.now();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (_) {}
+    if (syncCloud) { clearTimeout(autoSyncTimer); autoSyncTimer = setTimeout(() => saveCloudData(false), 900); }
+  }
+
+  async function saveCloudData(showAlert = true) {
+    try {
+      setCloudStatus("السحابة: جاري الحفظ...");
+      const res = await fetch(`${FIREBASE_DB_URL}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(appData) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setCloudStatus("السحابة: محفوظ ✓");
+      if (showAlert) alert("تم حفظ البيانات على Firebase بنجاح.");
+    } catch (err) {
+      setCloudStatus("السحابة: خطأ حفظ");
+      if (showAlert) alert("تعذر الحفظ السحابي: " + err.message);
+    }
+  }
+
+  async function loadCloudData(showAlert = true) {
+    if (!showAlert && Date.now() - lastSavedAt < 15000) return;
+    try {
+      setCloudStatus("السحابة: جاري الاسترجاع...");
+      const res = await fetch(`${FIREBASE_DB_URL}.json`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!showAlert && Date.now() - lastSavedAt < 15000) return;
+      if (data && Array.isArray(data.customers)) {
+        appData = { customers: data.customers, items: normalizeItems(data.items) };
+        selectedCustomerId = appData.customers.length ? appData.customers[0].id : null;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (_) {}
+        renderInvoiceItems(); renderAll(); setCloudStatus("السحابة: متزامن ✓");
+        if (showAlert) alert("تم استرجاع البيانات من Firebase بنجاح.");
+      } else { setCloudStatus("السحابة: فارغة"); }
+    } catch (err) { setCloudStatus("السحابة: خطأ اتصال"); }
+  }
+
+  function getToday() {
+    const d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+  }
+
+  function formatMoney(num) { return (Number(num) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function getOpeningBalance(c) { return Number(c.openingBalance) || 0; }
+
+  function getCustomerBalance(c) {
+    const txTotal = (c.transactions || []).reduce((sum, tx) => tx.type === "invoice" ? sum + (Number(tx.amount) || 0) : sum - (Number(tx.amount) || 0), 0);
+    return getOpeningBalance(c) + txTotal;
+  }
+
+  function updateSummary() {
+    document.getElementById("statCustomerCount").textContent = appData.customers.length;
+    document.getElementById("statTotalMarketDebt").textContent = formatMoney(appData.customers.reduce((sum, c) => sum + getCustomerBalance(c), 0));
+    const selected = appData.customers.find(c => String(c.id) === String(selectedCustomerId));
+    document.getElementById("statSelectedBalance").textContent = selected ? formatMoney(getCustomerBalance(selected)) : "0.00";
+  }
+
+  function addCustomer() {
+    const name = document.getElementById("newCustomerName").value.trim();
+    if (!name) return alert("اكتب اسم العميل أولاً.");
+    const c = {
+      id: Date.now().toString(),
+      name,
+      phone: document.getElementById("newCustomerPhone").value.trim(),
+      openingBalance: Number(document.getElementById("newCustomerOpening").value) || 0,
+      transactions: [], invoices: []
+    };
+    appData.customers.unshift(c); selectedCustomerId = c.id; saveData(true);
+    document.getElementById("newCustomerName").value = "";
+    document.getElementById("newCustomerPhone").value = "";
+    document.getElementById("newCustomerOpening").value = "";
+    renderAll();
+  }
+
+  function editOpeningBalance() {
+    const c = appData.customers.find(x => String(x.id) === String(selectedCustomerId));
+    if (!c) return;
+    const val = prompt(`أدخل الرصيد الافتتاحي للعميل "${c.name}" (موجب للمديونية أو سالب للدائن):`, getOpeningBalance(c));
+    if (val === null) return;
+    const num = Number(val);
+    if (isNaN(num)) return alert("أدخل رقماً صحيحاً.");
+    c.openingBalance = num; saveData(true); renderAll();
+  }
+
+  function clearOpeningBalance() {
+    const c = appData.customers.find(x => String(x.id) === String(selectedCustomerId));
+    if (!c || !confirm("حذف / تصفير الرصيد الافتتاحي؟")) return;
+    c.openingBalance = 0; saveData(true); renderAll();
+  }
+
+  function deleteSelectedCustomer() {
+    const c = appData.customers.find(x => String(x.id) === String(selectedCustomerId));
+    if (!c || !confirm(`حذف العميل "${c.name}"؟`)) return;
+    appData.customers = appData.customers.filter(x => String(x.id) !== String(selectedCustomerId));
+    selectedCustomerId = appData.customers.length ? appData.customers[0].id : null;
+    saveData(true); renderAll();
+  }
+
+  function selectCustomer(id) { selectedCustomerId = id; renderAll(); }
+
+  function renderCustomerList() {
+    const container = document.getElementById("customerList");
+    const q = document.getElementById("searchCustomer").value.trim().toLowerCase();
+    const filtered = appData.customers.filter(c => c.name.toLowerCase().includes(q));
+    container.innerHTML = filtered.length ? "" : `<div class="empty-state">لا يوجد عملاء</div>`;
+    filtered.forEach(c => {
+      const bal = getCustomerBalance(c);
+      const div = document.createElement("div");
+      div.className = "customer-item" + (String(c.id) === String(selectedCustomerId) ? " active" : "");
+      div.onclick = () => selectCustomer(c.id);
+      div.innerHTML = `<div>${c.name}</div><div class="customer-balance ${bal <= 0 ? "zero" : ""}">${formatMoney(bal)}</div>`;
+      container.appendChild(div);
+    });
+  }
+
+  function addInvoiceRow() {
+    appData.items.push({ name: `صنف ${appData.items.length + 1}`, price: 0, qty: 0 });
+    saveData(true);
+    renderInvoiceItems();
+  }
+
+  function removeInvoiceRow(idx) {
+    if (appData.items.length <= 1) return alert("لازم يفضل صف واحد على الأقل.");
+    appData.items.splice(idx, 1);
+    saveData(true);
+    renderInvoiceItems();
+  }
+
+  function renderInvoiceItems() {
+    const tbody = document.getElementById("invoiceItemsBody");
+    tbody.innerHTML = "";
+    appData.items = normalizeItems(appData.items);
+    appData.items.forEach((item, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="col-idx">${idx + 1}</td>
+        <td class="col-name"><input type="text" value="${item.name.replace(/"/g, "&quot;")}" oninput="updateRowField(${idx},'name',this.value)" /></td>
+        <td class="col-price"><input type="number" min="0" step="0.01" value="${item.price}" oninput="updateRowField(${idx},'price',this.value)" /></td>
+        <td class="col-qty"><input type="number" min="0" max="999" step="1" value="${item.qty}" oninput="updateRowField(${idx},'qty',this.value)" /></td>
+        <td class="col-total" id="rowTotal_${idx}" style="font-weight:700;">0.00</td>
+        <td class="col-del"><button class="btn btn-danger btn-sm" onclick="removeInvoiceRow(${idx})">×</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+    recalcInvoice();
+  }
+
+  function updateRowField(idx, field, val) {
+    if (field === "name") appData.items[idx].name = val;
+    if (field === "price") appData.items[idx].price = Number(val) || 0;
+    if (field === "qty") appData.items[idx].qty = Number(val) || 0;
+    saveData(true); recalcInvoice();
+  }
+
+  function recalcInvoice() {
+    let totalAmount = 0, totalQty = 0;
+    appData.items.forEach((item, idx) => {
+      const rowTotal = (Number(item.qty) || 0) * (Number(item.price) || 0);
+      const el = document.getElementById(`rowTotal_${idx}`);
+      if (el) el.textContent = formatMoney(rowTotal);
+      totalQty += Number(item.qty) || 0; totalAmount += rowTotal;
+    });
+    document.getElementById("invoiceSerialCount").textContent = appData.items.length;
+    document.getElementById("invoiceTotalQty").textContent = totalQty;
+    document.getElementById("invoiceGrandTotal").textContent = formatMoney(totalAmount);
+    return totalAmount;
+  }
+
+  function clearInvoiceQuantities() { appData.items.forEach(it => { it.qty = 0; }); saveData(true); renderInvoiceItems(); }
+
+  function copyAllRows() {
+    const payload = JSON.stringify({ rows: appData.items }, null, 2);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(payload).then(() => alert("تم نسخ الأصناف.")).catch(() => openPasteModal(payload));
+    else openPasteModal(payload);
+  }
+
+  function pasteFromClipboard() {
+    if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(t => applyPastedString(t)).catch(() => openPasteModal());
+    else openPasteModal();
+  }
+
+  function openPasteModal(prefill = "") { document.getElementById("pasteTextarea").value = prefill; document.getElementById("pasteModal").style.display = "flex"; }
+  function closePasteModal() { document.getElementById("pasteModal").style.display = "none"; }
+  function applyPastedText() { if (applyPastedString(document.getElementById("pasteTextarea").value)) closePasteModal(); }
+
+  function applyPastedString(txt) {
+    const trimmed = (txt || "").trim();
+    if (!trimmed) return false;
+    try {
+      const p = JSON.parse(trimmed);
+      const rows = Array.isArray(p) ? p : p.rows;
+      if (Array.isArray(rows) && rows.length) { appData.items = normalizeItems(rows); saveData(true); renderInvoiceItems(); return true; }
+    } catch (_) {}
+    const lines = trimmed.split(/\r?\n/).filter(l => l.trim());
+    if (!lines.length) return false;
+    const next = lines.map((line, idx) => {
+      const parts = line.split(/\t|\|/).map(s => s.trim());
+      return {
+        name: parts[0] || `صنف ${idx + 1}`,
+        price: !isNaN(parseFloat(parts[1])) ? parseFloat(parts[1]) : 0,
+        qty: !isNaN(parseFloat(parts[2])) ? parseFloat(parts[2]) : 0
+      };
+    });
+    appData.items = next; saveData(true); renderInvoiceItems(); return true;
+  }
+
+  function saveInvoiceWithArchive() {
+    const c = appData.customers.find(x => String(x.id) === String(selectedCustomerId));
+    if (!c) { alert("اختر عميلاً أولاً."); return; }
+    const invoiceNum = (document.getElementById("invoiceNumInput").value || "").trim();
+    if (!invoiceNum) { alert("الرجاء إدخال رقم الفاتورة."); return; }
+    const total = Number(recalcInvoice()) || 0;
+    if (total <= 0) { alert("أدخل السعر والعدد لخانة واحدة على الأقل."); return; }
+
+    c.transactions = Array.isArray(c.transactions) ? c.transactions : [];
+    c.invoices = Array.isArray(c.invoices) ? c.invoices : [];
+
+    const date = document.getElementById("invoiceDate").value || getToday();
+    const note = (document.getElementById("invoiceNote").value || "").trim();
+    const txObj = {
+      id: "inv_" + invoiceNum + "_" + Date.now(),
+      invoiceNumber: invoiceNum,
+      type: "invoice",
+      date,
+      amount: total,
+      method: "بضاعة / فاتورة",
+      description: note ? `${note} (فاتورة #${invoiceNum})` : `(فاتورة #${invoiceNum})`
+    };
+    const existingTxIdx = c.transactions.findIndex(tx => tx.type === "invoice" && String(tx.invoiceNumber || "") === invoiceNum);
+    if (existingTxIdx > -1) c.transactions[existingTxIdx] = txObj; else c.transactions.push(txObj);
+
+    const data = {
+      number: invoiceNum,
+      date,
+      note,
+      items: appData.items.map(it => ({ name: String(it.name || ""), price: Number(it.price) || 0, qty: Number(it.qty) || 0 })),
+      total
+    };
+    const i = c.invoices.findIndex(inv => String(inv.number) === invoiceNum);
+    if (i > -1) c.invoices[i] = data; else c.invoices.push(data);
+
+    lastSavedAt = Date.now();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (_) {}
+    renderAll();
+    saveCloudData(false);
+    alert(`تم حفظ الفاتورة رقم (${invoiceNum}) وإضافتها للحساب.`);
+  }
+
+  function retrieveInvoice() {
+    const c = appData.customers.find(x => String(x.id) === String(selectedCustomerId));
+    if (!c) return;
+    const q = document.getElementById("invoiceSearchNum").value.trim();
+    const found = (c.invoices || []).find(inv => String(inv.number) === q);
+    if (!found) return alert("لم يتم العثور على فاتورة بهذا الرقم.");
+    appData.items = normalizeItems(found.items);
+    if (found.date) document.getElementById("invoiceDate").value = found.date;
+    if (found.note) document.getElementById("invoiceNote").value = found.note;
+    renderInvoiceItems(); recalcInvoice();
+  }
+
+  function addPayment() {
+    const c = appData.customers.find(x => String(x.id) === String(selectedCustomerId));
+    if (!c) return;
+    const amount = Number(document.getElementById("paymentAmount").value) || 0;
+    if (amount <= 0) return alert("أدخل مبلغ الدفعة.");
+    c.transactions = Array.isArray(c.transactions) ? c.transactions : [];
+    c.transactions.push({ id: Date.now().toString(), type: "payment", date: document.getElementById("paymentDate").value || getToday(), amount, method: document.getElementById("paymentMethod").value });
+    saveData(true); document.getElementById("paymentAmount").value = ""; renderAll();
+  }
+
+  function editTransaction(txId) {
+    const c = appData.customers.find(x => String(x.id) === String(selectedCustomerId));
+    if (!c) return;
+    const tx = (c.transactions || []).find(t => String(t.id) === String(txId));
+    if (!tx) return;
+    const newAmtStr = prompt("تعديل المبلغ:", tx.amount);
+    if (newAmtStr === null) return;
+    const newAmt = Number(newAmtStr);
+    if (isNaN(newAmt) || newAmt < 0) return alert("أدخل رقماً صحيحاً.");
+    const newDate = prompt("تعديل التاريخ (YYYY-MM-DD):", tx.date) || tx.date;
+    tx.amount = newAmt;
+    tx.date = newDate;
+    saveData(true); renderAll();
+  }
+
+  function deleteTransaction(txId) {
+    const c = appData.customers.find(x => String(x.id) === String(selectedCustomerId));
+    if (!c || !confirm("حذف هذه الحركة؟")) return;
+    c.transactions = (c.transactions || []).filter(tx => String(tx.id) !== String(txId));
+    saveData(true); renderAll();
+  }
+
+  function renderWorkspace() {
+    const c = appData.customers.find(x => String(x.id) === String(selectedCustomerId));
+    document.getElementById("noCustomerSelected").style.display = c ? "none" : "block";
+    document.getElementById("customerWorkspace").style.display = c ? "block" : "none";
+    if (!c) return;
+    const opening = getOpeningBalance(c);
+    const bal = getCustomerBalance(c);
+    document.getElementById("selectedCustomerTitle").textContent = c.name;
+    document.getElementById("selectedCustomerPhone").textContent = c.phone ? `ت: ${c.phone}` : "";
+    document.getElementById("selectedCustomerOpeningInfo").textContent = `رصيد افتتاحي: ${formatMoney(opening)} ج.م`;
+    document.getElementById("printCustomerInfo").textContent = `كشف حساب: ${c.name} — رصيد افتتاحي: ${formatMoney(opening)} ج.م — الرصيد التراكمي: ${formatMoney(bal)} ج.م`;
+
+    const tbody = document.getElementById("ledgerBody");
+    tbody.innerHTML = "";
+    let running = opening, hasRows = false;
+    if (opening !== 0) {
+      hasRows = true;
+      tbody.innerHTML += `<tr>
+        <td>رصيد افتتاحي</td>
+        <td style="color:#c0392b;font-weight:700;">${opening > 0 ? formatMoney(opening) : "-"}</td>
+        <td style="color:#1d8a55;font-weight:700;">${opening < 0 ? formatMoney(Math.abs(opening)) : "-"}</td>
+        <td style="font-weight:700;">${formatMoney(running)}</td>
+        <td class="no-print">
+          <div class="ledger-actions">
+            <button class="btn btn-light btn-sm" onclick="editOpeningBalance()">تعديل</button>
+            <button class="btn btn-danger btn-sm" onclick="clearOpeningBalance()">حذف</button>
+          </div>
+        </td>
+      </tr>`;
+    }
+    [...(c.transactions || [])].sort((a, b) => a.date.localeCompare(b.date)).forEach(tx => {
+      hasRows = true;
+      const isInv = tx.type === "invoice";
+      const amt = Number(tx.amount) || 0;
+      running = isInv ? running + amt : running - amt;
+      tbody.innerHTML += `<tr>
+        <td>${tx.date}</td>
+        <td style="color:#c0392b;font-weight:700;">${isInv ? formatMoney(amt) : "-"}</td>
+        <td style="color:#1d8a55;font-weight:700;">${!isInv ? formatMoney(amt) : "-"}</td>
+        <td style="font-weight:700;">${formatMoney(running)}</td>
+        <td class="no-print">
+          <div class="ledger-actions">
+            <button class="btn btn-light btn-sm" onclick="editTransaction('${tx.id}')">تعديل</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteTransaction('${tx.id}')">حذف</button>
+          </div>
+        </td>
+      </tr>`;
+    });
+    if (!hasRows) tbody.innerHTML = `<tr><td colspan="5" class="empty-state">لا توجد حركات</td></tr>`;
+  }
+
+  function exportBackup() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: "application/json;charset=utf-8" }));
+    a.download = `star_plast_backup_${getToday()}.json`; a.click();
+  }
+
+  function importBackup(event) {
+    const f = event.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = e => {
+      try {
+        const p = JSON.parse(e.target.result);
+        if (!p || !Array.isArray(p.customers)) return alert("ملف غير صالح.");
+        appData = { customers: p.customers, items: normalizeItems(p.items) };
+        selectedCustomerId = appData.customers.length ? appData.customers[0].id : null;
+        saveData(true); renderInvoiceItems(); renderAll();
+      } catch (_) { alert("تعذر قراءة الملف."); }
+    };
+    r.readAsText(f, "UTF-8");
+  }
+
+  function sendViaWhatsApp(text) { window.location.href = `https://wa.me/?text=${encodeURIComponent(text)}`; }
+
+  function shareInvoiceWhatsApp() {
+    const c = appData.customers.find(x => String(x.id) === String(selectedCustomerId));
+    if (!c) return;
+    let total = 0; const details = [];
+    appData.items.forEach((it, i) => {
+      const q = Number(it.qty) || 0, p = Number(it.price) || 0;
+      if (q > 0) { total += q * p; details.push(`• ${it.name || 'صنف ' + (i + 1)}: ${q} × ${formatMoney(p)} = *${formatMoney(q * p)} ج.م*`); }
+    });
+    if (total <= 0) return alert("أدخل كميات وأسعار أولاً.");
+    sendViaWhatsApp(`*ستار بلاست*\n*العميل:* ${c.name}\n${details.join("\n")}\n*الإجمالي:* *${formatMoney(total)} ج.م*`);
+  }
+
+  function shareLedgerWhatsApp() {
+    const c = appData.customers.find(x => String(x.id) === String(selectedCustomerId));
+    if (!c) return;
+    const opening = getOpeningBalance(c); let running = opening; const lines = [];
+    if (opening !== 0) lines.push(`رصيد افتتاحي | ${opening > 0 ? 'إضافة (+)' : 'تنزيل (-)'}: ${formatMoney(Math.abs(opening))}`);
+    [...(c.transactions || [])].sort((a, b) => a.date.localeCompare(b.date)).forEach(tx => {
+      const isInv = tx.type === "invoice";
+      const amt = Number(tx.amount) || 0;
+      running = isInv ? running + amt : running - amt;
+      lines.push(`${tx.date} | ${isInv ? 'إضافة (+)' : 'تنزيل (-)'}: ${formatMoney(amt)}`);
+    });
+    sendViaWhatsApp(`*ستار بلاست*\n*كشف حساب:* ${c.name}\n${lines.join("\n")}\n*الرصيد التراكمي:* *${formatMoney(getCustomerBalance(c))} ج.م*`);
+  }
+
+  function renderAll() { renderCustomerList(); renderWorkspace(); updateSummary(); }
+
+  document.getElementById("invoiceDate").value = getToday();
+  document.getElementById("paymentDate").value = getToday();
+  renderInvoiceItems();
+  renderAll();
+  if (navigator.onLine) loadCloudData(false);
+</script>
+</body>
+</html>
