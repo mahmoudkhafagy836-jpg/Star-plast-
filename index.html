@@ -1,0 +1,251 @@
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حسابات عملاء - ستار بلاست لصناعات التعبئه والتغليف</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093255;
+      --accent: #1d8a55;
+      --danger: #c0392b;
+      --warning: #d97706;
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --border: #d8e1eb;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .brand h1 { margin: 0; font-size: 1.25rem; }
+    .brand p { margin: 3px 0 0; font-size: 0.82rem; opacity: 0.92; }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .cloud-status {
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 5px 9px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 14px auto;
+      padding: 0 10px 36px;
+    }
+
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat-card .label { font-size: 0.78rem; color: var(--muted); }
+    .stat-card .value { font-size: 1.15rem; font-weight: 700; margin-top: 3px; color: var(--primary); }
+    .stat-card .value.danger { color: var(--danger); }
+    .stat-card .value.accent { color: var(--accent); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.02rem;
+      color: var(--primary-dark);
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 6px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-light { background: #fff; color: var(--primary-dark); border: 1px solid var(--border); }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-sm { padding: 5px 8px; font-size: 0.78rem; }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 6px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      background: #fff;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-row > * { flex: 1; min-width: 120px; }
+
+    .payment-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .payment-form #paymentAmount { flex: 2; min-width: 160px; }
+    .payment-form #paymentDate { flex: 2; min-width: 150px; }
+    .payment-form #paymentMethod { flex: 1; min-width: 90px; max-width: 120px; }
+    .payment-form button { flex: 1; min-width: 100px; justify-content: center; }
+
+    .customer-list {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .customer-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+    }
+
+    .customer-item.active {
+      background: #e6f0fa;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .customer-balance { font-size: 0.86rem; font-weight: 700; color: var(--danger); white-space: nowrap; }
+    .customer-balance.zero { color: var(--accent); }
+
+    .invoice-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 0.82rem;
+    }
+
+    .invoice-table th,
+    .invoice-table td,
+    .invoice-table tfoot th,
+    .invoice-table tfoot td {
+      border: 1px solid var(--border);
+      padding: 4px 3px;
+      text-align: center;
+      vertical-align: middle;
+      overflow: hidden;
+    }
+
+    .invoice-table th {
+      background: #eef3f8;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.76rem;
+    }
+
+    .invoice-table tfoot {
+      background: #e1effe;
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 0.86rem;
+    }
+
+    .invoice-table .col-idx { width: 32px; }
+    .invoice-table .col-name { width: auto; text-align: right; }
+    .invoice-table .col-price { width: 68px; }
+    .invoice-table .col-qty { width: 58px; }
+    .invoice-table .col-total { width: 68px; }
+
+    .invoice-table input {
+      padding: 5px 4px;
+      font-size: 0.8rem;
+    }
+
+    .invoice-table .col-price input,
+    .invoice-table .col-qty input {
+      text-align: center;
+      font-weight: 700;
+      -moz-appearance: textfield;
+    }
+
+    .invoice-table input::-webkit-outer-spin-button,
+    .invoice-table input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      
