@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حسابات عملاء - ستار بلاست لصناعات التعبئة والتغليف</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093255;
+      --accent: #1d8a55;
+      --danger: #c0392b;
+      --warning: #d97706;
+      --bg: #eef3f8;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background-color: var(--bg); color: var(--text); line-height: 1.45; overflow-x: hidden; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+    .brand h1 { margin: 0; font-size: 1.2rem; color: #ffffff; }
+    .brand p { margin: 3px 0 0; font-size: 0.8rem; color: #e2e8f0; }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .cloud-status {
+      font-size: 0.76rem;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .container { max-width: 1320px; margin: 12px auto; padding: 0 10px 40px; }
+    .summary-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 12px; }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-card .label { font-size: 0.78rem; color: var(--muted); }
+    .stat-card .value { font-size: 1.18rem; font-weight: 700; margin-top: 2px; color: var(--primary); }
+    .stat-card .value.danger { color: var(--danger); }
+    .stat-card .value.accent { color: var(--accent); }
+
+    .layout { display: grid; grid-template-columns: 300px 1fr; gap: 12px; align-items: start; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--primary-dark);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-accent { background: var(--accent); color: #ffffff; }
+    .btn-warning { background: var(--warning); color: #ffffff; }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-light { background: #e2e8f0; color: var(--text); }
+    .btn-sm { padding: 4px 8px; font-size: 0.76rem; }
+
+    .search-input, .form-control {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.85rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .customer-list { display: flex; flex-direction: column; gap: 6px; max-height: 520px; overflow-y: auto; }
+    .customer-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: all 0.15s ease;
+    }
+    .customer-item:hover { border-color: var(--primary); background: #f0f7ff; }
+    .customer-item.active { border-color: var(--primary); background: #e0f0ff; box-shadow: inset 3px 0 0 var(--primary); }
+    .customer-item .name { font-weight: 700; font-size: 0.9rem; color: var(--primary-dark); }
+    .customer-item .meta { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+    .balance-pos { color: var(--danger); font-weight: 700; }
+    .balance-zero { color: var(--accent); font-weight: 700; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { border: 1px solid #e2e8f0; padding: 7px 8px; text-align: right; }
+    th { background: #f1f5f9; color: var(--primary-dark); font-weight: 700; white-space: nowrap; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+    .badge-invoice { background: #fee2e2; color: #991b1b; }
+    .badge-payment { background: #dcfce7; color: #166534; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 999;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 460px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 1.05rem; color: var(--primary-dark); }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .empty { text-align: center; color: var(--muted); padding: 20px 10px; font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>ستار بلاست لصناعات التعبئة والتغليف</h1>
+      <p>نظام إدارة حسابات العملاء والفواتير والتحصيل</p>
+    </div>
+    <div class="header-actions">
+      <span class="cloud-status" id="cloudStatus">حفظ محلي نشط</span>
+      <button class="btn btn-accent" type="button" id="openAddCustomerBtn">+ عميل جديد</button>
+      <button class="btn btn-light" type="button" id="exportJsonBtn">تصدير نسخة</button>
+      <button class="btn btn-light" type="button" id="importJsonBtn">استيراد</button>
+      <input type="file" id="importFileInput" accept="application/json" hidden />
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="summary-bar">
+      <div class="stat-card">
+        <div class="label">عدد العملاء</div>
+        <div class="value" id="statCustomers">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">إجمالي الفواتير</div>
+        <div class="value" id="statInvoices">0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">إجمالي المحصّل</div>
+        <div class="value accent" id="statPayments">0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">المستحقات المتبقية</div>
+        <div class="value danger" id="statBalance">0.00</div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <aside class="card">
+        <h2>
+          <span>قائمة العملاء</span>
+          <button class="btn btn-sm btn-primary" type="button" id="openAddCustomerBtnMini">+</button>
+        </h2>
+        <div class="form-group">
+          <input type="search" class="search-input" id="customerSearch" placeholder="ابحث باسم العميل أو الهاتف..." />
+        </div>
+        <div class="customer-list" id="customerList"></div>
+      </aside>
+
+      <section class="card" id="detailsCard">
+        <div class="empty">اختر عميلاً من القائمة أو أضف عميلاً جديداً للبدء.</div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Modal: إضافة / تعديل عميل -->
+  <div class="modal-backdrop" id="customerModal">
+    <div class="modal">
+      <h3 id="customerModalTitle">إضافة عميل جديد</h3>
+      <form id="customerForm">
+        <input type="hidden" id="customerId" />
+        <div class="form-group">
+          <label for="customerName">اسم العميل / الشركة *</label>
+          <input type="text" class="form-control" id="customerName" required />
+        </div>
+        <div class="form-group">
+          <label for="customerPhone">رقم الهاتف</label>
+          <input type="text" class="form-control" id="customerPhone" />
+        </div>
+        <div class="form-group">
+          <label for="customerNotes">ملاحظات</label>
+          <input type="text" class="form-control" id="customerNotes" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-light" data-close="customerModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: إضافة معاملة (فاتورة أو دفعة) -->
+  <div class="modal-backdrop" id="txModal">
+    <div class="modal">
+      <h3 id="txModalTitle">تسجيل معاملة</h3>
+      <form id="txForm">
+        <input type="hidden" id="txType" value="invoice" />
+        <div class="form-group">
+          <label for="txDate">التاريخ *</label>
+          <input type="date" class="form-control" id="txDate" required />
+        </div>
+        <div class="form-group">
+          <label for="txAmount">المبلغ *</label>
+          <input type="number" step="0.01" min="0.01" class="form-control" id="txAmount" required />
+        </div>
+        <div class="form-group">
+          <label for="txDesc">البيان / رقم الفاتورة</label>
+          <input type="text" class="form-control" id="txDesc" placeholder="مثال: فاتورة كراتين #104 أو دفعة نقدية" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-light" data-close="txModal">إلغاء</button>
+          <button type="submit" class="btn btn-accent">إضافة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "star_plast_customers_v1";
+
+    let state = loadState();
+    let selectedCustomerId = state.customers[0]?.id || null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.customers)) return parsed;
+        }
+      } catch (e) {
+        console.error("Storage read error:", e);
+      }
+      return { customers: [] };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const el = document.getElementById("cloudStatus");
+      el.textContent = "تم الحفظ محلياً";
+      setTimeout(() => { el.textContent = "حفظ محلي نشط"; }, 1800);
+    }
+
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString("ar-EG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getCustomerTotals(customer) {
+      let invoices = 0;
+      let payments = 0;
+      for (const tx of customer.transactions || []) {
+        if (tx.type === "invoice") invoices += Number(tx.amount || 0);
+        if (tx.type === "payment") payments += Number(tx.amount || 0);
+      }
+      return { invoices, payments, balance: invoices - payments };
+    }
+
+    function renderSummary() {
+      let totalInvoices = 0;
+      let totalPayments = 0;
+      for (const c of state.customers) {
+        const t = getCustomerTotals(c);
+        totalInvoices += t.invoices;
+        totalPayments += t.payments;
+      }
+      document.getElementById("statCustomers").textContent = state.customers.length;
+      document.getElementById("statInvoices").textContent = formatMoney(totalInvoices);
+      document.getElementById("statPayments").textContent = formatMoney(totalPayments);
+      document.getElementById("statBalance").textContent = formatMoney(totalInvoices - totalPayments);
+    }
+
+    function renderCustomerList() {
+      const q = (document.getElementById("customerSearch").value || "").trim().toLowerCase();
+      const listEl = document.getElementById("customerList");
+
+      const filtered = state.customers.filter(c =>
+        (c.name || "").toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty">لا يوجد عملاء مطابقون.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => {
+        const t = getCustomerTotals(c);
+        const activeClass = c.id === selectedCustomerId ? "active" : "";
+        const balClass = t.balance > 0 ? "balance-pos" : "balance-zero";
+        return `
+          <div class="customer-item ${activeClass}" data-id="${c.id}">
+            <div class="name">${escapeHtml(c.name)}</div>
+            <div class="meta">
+              <span>${escapeHtml(c.phone || "بدون هاتف")}</span>
+              <span class="${balClass}">رصيد: ${formatMoney(t.balance)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".customer-item").forEach(item => {
+        item.addEventListener("click", () => {
+          selectedCustomerId = item.dataset.id;
+          renderCustomerList();
+          renderDetails();
+        });
+      });
+    }
+
+    function renderDetails() {
+      const card = document.getElementById("detailsCard");
+      const customer = state.customers.find(c => c.id === selectedCustomerId);
+
+      if (!customer) {
+        card.innerHTML = `<div class="empty">اختر عميلاً من القائمة أو أضف عميلاً جديداً للبدء.</div>`;
+        return;
+      }
+
+      const t = getCustomerTotals(customer);
+      const txs = [...(customer.transactions || [])].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      card.innerHTML = `
+        <h2>
+          <span>${escapeHtml(customer.name)}</span>
+          <span style="font-size:0.82rem; color:var(--muted);">${escapeHtml(customer.phone || "")}</span>
+        </h2>
+        ${customer.notes ? `<p style="margin:0 0 10px; font-size:0.83rem; color:var(--muted);">ملاحظات: ${escapeHtml(customer.notes)}</p>` : ""}
+
+        <div class="summary-bar">
+          <div class="stat-card"><div class="label">فواتير العميل</div><div class="value">${formatMoney(t.invoices)}</div></div>
+          <div class="stat-card"><div class="label">المدفوع</div><div class="value accent">${formatMoney(t.payments)}</div></div>
+          <div class="stat-card"><div class="label">المتبقي</div><div class="value ${t.balance > 0 ? "danger" : "accent"}">${formatMoney(t.balance)}</div></div>
+        </div>
+
+        <div class="toolbar">
+          <button class="btn btn-danger" type="button" id="addInvoiceBtn">+ فاتورة جديدة</button>
+          <button class="btn btn-accent" type="button" id="addPaymentBtn">+ تسجيل دفعة</button>
+          <button class="btn btn-warning" type="button" id="editCustomerBtn">تعديل البيانات</button>
+          <button class="btn btn-light" type="button" id="deleteCustomerBtn">حذف العميل</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>النوع</th>
+                <th>البيان</th>
+                <th>المبلغ</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${txs.length ? txs.map(tx => `
+                <tr>
+                  <td>${escapeHtml(tx.date || "")}</td>
+                  <td>
+                    <span class="badge ${tx.type === "invoice" ? "badge-invoice" : "badge-payment"}">
+                      ${tx.type === "invoice" ? "فاتورة" : "دفعة"}
+                    </span>
+                  </td>
+                  <td>${escapeHtml(tx.desc || "-")}</td>
+                  <td>${formatMoney(tx.amount)}</td>
+                  <td>
+                    <button class="btn btn-sm btn-light del-tx" data-tx-id="${tx.id}" type="button">حذف</button>
+                  </td>
+                </tr>
+              `).join("") : `<tr><td colspan="5" class="empty">لا توجد معاملات مسجلة لهذا العميل.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      document.getElementById("addInvoiceBtn").addEventListener("click", () => openTxModal("invoice"));
+      document.getElementById("addPaymentBtn").addEventListener("click", () => openTxModal("payment"));
+      document.getElementById("editCustomerBtn").addEventListener("click", () => openCustomerModal(customer));
+      document.getElementById("deleteCustomerBtn").addEventListener("click", () => {
+        if (!confirm(`حذف العميل "${customer.name}" وكل معاملاته؟`)) return;
+        state.customers = state.customers.filter(c => c.id !== customer.id);
+        selectedCustomerId = state.customers[0]?.id || null;
+        saveState();
+        renderAll();
+      });
+
+      card.querySelectorAll(".del-tx").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const txId = btn.dataset.txId;
+          customer.transactions = (customer.transactions || []).filter(tx => tx.id !== txId);
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderCustomerList();
+      renderDetails();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function openCustomerModal(customer = null) {
+      document.getElementById("customerModalTitle").textContent = customer ? "تعديل بيانات العميل" : "إضافة عميل جديد";
+      document.getElementById("customerId").value = customer?.id || "";
+      document.getElementById("customerName").value = customer?.name || "";
+      document.getElementById("customerPhone").value = customer?.phone || "";
+      document.getElementById("customerNotes").value = customer?.notes || "";
+      document.getElementById("customerModal").classList.add("show");
+    }
+
+    function openTxModal(type) {
+      if (!selectedCustomerId) return;
+      document.getElementById("txType").value = type;
+      document.getElementById("txModalTitle").textContent = type === "invoice" ? "إضافة فاتورة جديدة" : "تسجيل دفعة محصّلة";
+      document.getElementById("txDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("txAmount").value = "";
+      document.getElementById("txDesc").value = "";
+      document.getElementById("txModal").classList.add("show");
+    }
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.close).classList.remove("show");
+      });
+    });
+
+    document.getElementById("openAddCustomerBtn").addEventListener("click", () => openCustomerModal());
+    document.getElementById("openAddCustomerBtnMini").addEventListener("click", () => openCustomerModal());
+    document.getElementById("customerSearch").addEventListener("input", renderCustomerList);
+
+    document.getElementById("customerForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = document.getElementById("customerId").value;
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      const notes = document.getElementById("customerNotes").value.trim();
+      if (!name) return;
+
+      if (id) {
+        const c = state.customers.find(x => x.id === id);
+        if (c) { c.name = name; c.phone = phone; c.notes = notes; }
+      } else {
+        const newCustomer = { id: "c_" + Date.now(), name, phone, notes, transactions: [] };
+        state.customers.unshift(newCustomer);
+        selectedCustomerId = newCustomer.id;
+      }
+
+      saveState();
+      document.getElementById("customerModal").classList.remove("show");
+      renderAll();
+    });
+
+    document.getElementById("txForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const customer = state.customers.find(c => c.id === selectedCustomerId);
+      if (!customer) return;
+
+      const tx = {
+        id: "tx_" + Date.now(),
+        type: document.getElementById("txType").value,
+        date: document.getElementById("txDate").value,
+        amount: Number(document.getElementById("txAmount").value),
+        desc: document.getElementById("txDesc").value.trim()
+      };
+
+      customer.transactions = customer.transactions || [];
+      customer.transactions.push(tx);
+
+      saveState();
+      document.getElementById("txModal").classList.remove("show");
+      renderAll();
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `star-plast-accounts-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      document.getElementById("importFileInput").click();
+    });
+
+    document.getElementById("importFileInput").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.customers)) throw new Error("Invalid format");
+          state = parsed;
+          selectedCustomerId = state.customers[0]?.id || null;
+          saveState();
+          renderAll();
+        } catch {
+          alert("ملف النسخة الاحتياطية غير صالح.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
